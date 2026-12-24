@@ -79,8 +79,7 @@ export class EventController {
     @Body() updateEventDto: UpdateEventDto,
     @Param('_id') _id: ObjectId,
   ) {
-    const isValid = mongoose.Types.ObjectId.isValid(_id.toString());
-    if (!isValid) throw new HttpException('Invalid ID', 400);
+    await this.requireOrganizer(req.user._id, _id);
     const updateEvent = await this.eventService.updateEvent(
       req.user._id,
       updateEventDto,
@@ -91,9 +90,8 @@ export class EventController {
   }
 
   @Delete('/:_id')
-  async deleteEvent(@Param('_id') _id: ObjectId) {
-    const isValid = mongoose.Types.ObjectId.isValid(_id.toString());
-    if (!isValid) throw new HttpException('Invalid ID', 400);
+  async deleteEvent(@Request() req: any, @Param('_id') _id: ObjectId) {
+    await this.requireOrganizer(req.user._id, _id);
     const deletedEvent = await this.eventService.deleteEvent(_id);
     if (!deletedEvent) throw new HttpException('User Not Found', 404);
     return;
@@ -112,5 +110,14 @@ export class EventController {
   @Get('joined')
   async getJoinedEvent(@Request() req: any) {
     return this.eventService.getJoinedEvent(req.user._id);
+  }
+
+  private async requireOrganizer(userId: any, _id: ObjectId) {
+    if (!mongoose.Types.ObjectId.isValid(_id.toString()))
+      throw new HttpException('Invalid ID', 400);
+    const event = await this.eventService.findByIdWithoutPopulation(_id);
+    if (!event) throw new HttpException('Event Not Found', 404);
+    if (!userId.equals(event.organizer))
+      throw new HttpException('Only the organizer can change this event', 403);
   }
 }
