@@ -1,74 +1,67 @@
-<p align="center">
-  <a href="https://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# JoinIn API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+The REST API for [JoinIn](https://github.com/95tuanle/joinin-fe), a web app for creating and joining events.
 
-  <p align="center">A progressive <a href="https://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt=""/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt=""></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+[Live app](https://joinin-fe.vercel.app) · [Frontend repository](https://github.com/95tuanle/joinin-fe)
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Email and password accounts, with passwords hashed by bcrypt
+- JWT authentication on every route unless it is marked public
+- User and admin roles, with admin-only routes
+- Create, update, cancel, join and leave events
+- Request validation, including event dates
 
-## Installation
+## Tech stack
 
-```bash
-$ bun install
-```
+- NestJS and TypeScript
+- MongoDB with Mongoose
+- Passport (local and JWT strategies)
+- class-validator, Helmet and Morgan
+- Deployed on Render
 
-## Running the app
+## Main endpoints
 
-```bash
-# development
-$ bun run start
+Send the token from `POST /auth/sign-in` as `Authorization: Bearer <token>`.
 
-# watch mode
-$ bun run start:dev
+| Method | Path                    | Description                        |
+| ------ | ----------------------- | ---------------------------------- |
+| POST   | `/auth/sign-up`         | Create an account (public)         |
+| POST   | `/auth/sign-in`         | Get an access token (public)       |
+| GET    | `/user`                 | Get the signed-in user             |
+| GET    | `/events/upcoming`      | List upcoming events               |
+| GET    | `/events/joined`        | List events the user has joined    |
+| POST   | `/event`                | Create an event                    |
+| GET    | `/event/my`             | List events the user organizes     |
+| GET    | `/event/get-by-id/:_id` | Get an event with its participants |
+| PATCH  | `/event/:_id`           | Update an event                    |
+| DELETE | `/event/:_id`           | Cancel an event                    |
+| GET    | `/event/join/:_id`      | Join an event                      |
+| GET    | `/event/leave/:_id`     | Leave an event                     |
+| GET    | `/admin/users`          | List all users (admin only)        |
+| GET    | `/admin/events`         | List all events (admin only)       |
 
-# production mode
-$ bun run start:prod:bun
-```
+## Run it locally
 
-## Test
+You need [Bun](https://bun.sh) and a MongoDB database.
 
-```bash
-# unit tests
-$ bun run test
+1. Install the dependencies:
 
-# e2e tests
-$ bun run test:e2e
+   ```bash
+   bun install
+   ```
 
-# test coverage
-$ bun run test:cov
-```
+2. Create `.env`. The API replaces `<password>` and `<database>` in the URI with the values below it:
 
-## Support
+   ```bash
+   MONGODB_URI="mongodb+srv://user:<password>@your-cluster.mongodb.net/<database>"
+   MONGODB_PASSWORD=your-password
+   MONGODB_DATABASE=joinin
+   JWT_SECRET=your-random-secret
+   ```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If
-you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+3. Start the API at http://localhost:3000:
 
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+   ```bash
+   bun run start:dev
+   ```
